@@ -99,4 +99,15 @@ const OFFICIAL_EVENTS = [
     textColor: "#ffffff",
     official: true,
   },
+  {
+    id: "off-1",
+    date: "2026-12-04",
+    endDate: "2026-12-18",
+    title: "星芒祭",
+    url: "https://event.ffxiv.com.tw/2026/starlight_celebration_part1/",
+    note: "可領星芒市集鳥甲、可買星芒祭相關商品",
+    color: "#99694b",
+    textColor: "#ffffff",
+    official: true,
+  },
 ];
