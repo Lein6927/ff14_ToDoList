@@ -106,7 +106,9 @@ const OFFICIAL_EVENTS = [
     title: "星芒祭",
     url: "https://event.ffxiv.com.tw/2026/starlight_celebration_part1/",
     note: "可領星芒市集鳥甲、可買星芒祭相關商品",
-    color: "#99694b",
+    // color: #cc7d4b,
+    color:
+      "linear-gradient(90deg,rgba(204, 125, 75, 1) 0%, rgba(232, 191, 70, 1) 70%, rgba(237, 221, 83, 1) 100%)",
     textColor: "#ffffff",
     official: true,
   },
