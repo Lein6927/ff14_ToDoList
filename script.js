@@ -997,6 +997,7 @@ function setupBackup() {
 //地點規劃（地點資料在 location.js：cityOrder、locations、types）
 let planGrouped = false; // 是否已按下「優化地點」
 let planEditing = {}; // 記錄哪些規劃目前在編輯模式（id -> true/false）
+let dragPlanId = null; // 目前正在拖曳的規劃 id
 
 //*更新
 // 依目前選的版本，算出「已開放的地區與地點」：{ 區域: [地點, ...] }
@@ -1075,7 +1076,8 @@ function fillSelect(sel, values) {
     .join("");
 }
 
-function planRow(p, showPlace) {
+function planRow(p, showPlace, number) {
+  //新增"任務地點優化頁面"數字
   const row = document.createElement("div");
   row.className = "memo-row-wrap";
 
@@ -1084,6 +1086,7 @@ function planRow(p, showPlace) {
     const unlocked = planUnlocked();
     row.innerHTML = `
       <div class="plan-edit-form">
+      ${number ? `<span class="plan-num">${number}</span>` : ""}
         <select class="plan-edit-city">${optionsHtml(planCities(unlocked), p.city)}</select>
         <select class="plan-edit-place">${optionsHtml(unlocked[p.city] || [], p.place)}</select>
         <select class="plan-edit-type">${optionsHtml(types, p.type)}</select>
@@ -1125,6 +1128,7 @@ function planRow(p, showPlace) {
   // 一般顯示
   row.innerHTML = `
     <div class="memo-row${p.done ? " done" : ""}">
+    ${number ? `<span class="plan-num">${number}</span>` : ""}
       <div class="chk">${checkIcon()}</div>
       <span class="plan-cat-tag">${escapeHtml(p.type)}</span>
       <span class="memo-text">${escapeHtml(p.text)}</span>
@@ -1149,6 +1153,43 @@ function planRow(p, showPlace) {
     scheduleSave();
     renderPlans();
   });
+
+  // 拖曳排序：只有還沒按「優化地點」的清單才能拖（分組後的順序是依地點決定的）
+  if (!planGrouped) {
+    row.draggable = true;
+    row.addEventListener("dragstart", (e) => {
+      dragPlanId = p.id;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", p.id); // Firefox 要有這行才會開始拖曳
+      row.classList.add("dragging");
+    });
+    row.addEventListener("dragend", () => {
+      dragPlanId = null;
+      row.classList.remove("dragging");
+      document
+        .querySelectorAll("#plan-list .drag-over")
+        .forEach((el) => el.classList.remove("drag-over"));
+    });
+    row.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      document
+        .querySelectorAll("#plan-list .drag-over")
+        .forEach((el) => el.classList.remove("drag-over"));
+      if (dragPlanId && dragPlanId !== p.id) row.classList.add("drag-over"); // 標示會放到哪一筆的位置
+    });
+    row.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (!dragPlanId || dragPlanId === p.id) return;
+      const fromIdx = state.plans.findIndex((x) => x.id === dragPlanId);
+      const toIdx = state.plans.findIndex((x) => x.id === p.id);
+      if (fromIdx === -1 || toIdx === -1) return;
+      const [moved] = state.plans.splice(fromIdx, 1);
+      state.plans.splice(toIdx, 0, moved);
+      scheduleSave();
+      renderPlans();
+    });
+  }
+
   return row;
 }
 //-----------------------
@@ -1182,8 +1223,11 @@ function renderPlans() {
   const btn = document.getElementById("plan-optimize-btn");
   if (btn) btn.textContent = planGrouped ? "取消分組" : "優化地點";
   const countEl = document.getElementById("plan-count");
-  if (countEl)
-    countEl.textContent = `${state.plans.filter((p) => !p.done).length} 未完成`;
+  if (countEl) {
+    const total = state.plans.length;
+    const remain = state.plans.filter((p) => !p.done).length;
+    countEl.textContent = `共 ${total} 項・未完成 ${remain}`;
+  }
 
   if (state.plans.length === 0) {
     list.innerHTML = `<div class="empty-hint">還沒有規劃，先選好地點、加入要做的事</div>`;
@@ -1194,7 +1238,8 @@ function renderPlans() {
   if (!planGrouped) {
     const group = document.createElement("div");
     group.className = "plan-group";
-    state.plans.forEach((p) => group.appendChild(planRow(p, true)));
+    state.plans.forEach((p, i) => group.appendChild(planRow(p, true, i + 1)));
+    //分組後呼叫 planRow(p, false) 沒有傳第三個參數,所以不會有編號,這個不用動
     list.appendChild(group);
     return;
   }

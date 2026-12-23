@@ -711,6 +711,9 @@ button {
 .memo-row-wrap.dragging {
   opacity: 0.5;
 }
+.memo-row-wrap.drag-over {
+  border-color: var(--gold);
+}
 
 .memo-tag {
   font-family: var(--font-mono);
@@ -1251,6 +1254,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   color: var(--text-2);
 }
 /*---*/
+/*任務地點優化頁面-未優化前顯示數字*/
+.plan-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-1);
+  min-width: 22px;
+  text-align: right;
+  flex-shrink: 0;
+}
 
 @media (max-width: 640px) {
   .topbar {
