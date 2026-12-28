@@ -123,4 +123,16 @@ const OFFICIAL_EVENTS = [
     textColor: "#ffffff",
     official: true,
   },
+  {
+    id: "off-1",
+    date: "2027-01-01",
+    endDate: "2027-01-18",
+    title: "降神祭",
+    url: "https://event.ffxiv.com.tw/2027/heavensturn/",
+    note: "可領綿羊寵物",
+    color:
+      "linear-gradient(90deg,rgba(217, 83, 50, 1) 0%, rgba(253, 29, 29, 1) 50%, rgba(252, 176, 69, 1) 100%)",
+    textColor: "#ffffff",
+    official: true,
+  },
 ];
