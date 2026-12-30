@@ -135,4 +135,15 @@ const OFFICIAL_EVENTS = [
     textColor: "#ffffff",
     official: true,
   },
+  {
+    id: "off-1",
+    date: "2027-01-05",
+    endDate: "2027-01-05",
+    title: "7.35更新",
+    url: "https://www.ffxiv.com.tw/web/special/patchnote_log/patch_7.35_notes.html",
+    note: "7.35更新",
+    color: "#407645",
+    textColor: "#ffffff",
+    official: true,
+  },
 ];
